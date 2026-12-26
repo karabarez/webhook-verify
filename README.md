@@ -34,6 +34,62 @@ export async function POST(req: Request) {
 }
 ```
 
+### Shopify
+
+Shopify sends a base64 HMAC of the raw body in `X-Shopify-Hmac-Sha256`. The secret is your app's client secret.
+
+```ts
+import { verifyShopifyWebhook } from '@mohmad-dev/webhook-verify';
+
+export async function POST(req: Request) {
+  const payload = await req.text(); // the raw body, before any JSON parsing
+
+  const valid = await verifyShopifyWebhook({
+    payload,
+    signature: req.headers.get('x-shopify-hmac-sha256'),
+    secret: process.env.SHOPIFY_WEBHOOK_SECRET!,
+  });
+
+  if (!valid) {
+    return new Response('Invalid signature', { status: 400 });
+  }
+
+  const event = JSON.parse(payload);
+  // handle the event …
+
+  return Response.json({ received: true });
+}
+```
+
+### Lemon Squeezy
+
+Lemon Squeezy sends a hex HMAC of the raw body in `X-Signature`. The secret is the signing secret you chose for the webhook.
+
+```ts
+import { verifyLemonSqueezyWebhook } from '@mohmad-dev/webhook-verify';
+
+export async function POST(req: Request) {
+  const payload = await req.text(); // the raw body, before any JSON parsing
+
+  const valid = await verifyLemonSqueezyWebhook({
+    payload,
+    signature: req.headers.get('x-signature'),
+    secret: process.env.LEMON_SQUEEZY_WEBHOOK_SECRET!,
+  });
+
+  if (!valid) {
+    return new Response('Invalid signature', { status: 400 });
+  }
+
+  const event = JSON.parse(payload);
+  // handle the event …
+
+  return Response.json({ received: true });
+}
+```
+
+### Other runtimes
+
 Runnable examples for **Cloudflare Workers**, **Deno**, and plain **Node.js** (`node:http`) are in [`examples/`](examples/). Whatever the runtime: verify the **raw** request body, never JSON that was parsed and serialized again, and never hard-code the signing secret.
 
 ## Supported Verifiers
