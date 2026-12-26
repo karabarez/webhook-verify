@@ -1,0 +1,11 @@
+{
+  "name": "webhook-verify-node-http-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "@mohmad-dev/webhook-verify": "^1.0.0"
+  }
+}
